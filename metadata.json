@@ -1,0 +1,6 @@
+{
+  "name": "Kringle & Co. — Secret Santa Gift Matchmaker",
+  "description": "A cheerful, overcaffeinated Secret Santa gift concierge powered by Gemini Flash that curates three euro-budgeted gift ideas with tailored explanations and personalized gift-tag messages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user vault anchor document isolating private Secret Santa records.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name shown in the Gift Vault header."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user vault was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user vault was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "RecipientProfile": {
+      "title": "RecipientProfile",
+      "description": "Secret Santa recipient profile saved by the signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user who owns this recipient profile."
+        },
+        "recipientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Name or label of the Secret Santa recipient."
+        },
+        "age": {
+          "type": "integer",
+          "description": "Recipient age between 1 and 120."
+        },
+        "hobbies": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400,
+          "description": "Recipient hobbies and interests."
+        },
+        "budgetEur": {
+          "type": "number",
+          "description": "Maximum Secret Santa budget in euros (€) between 5 and 5000."
+        },
+        "vibe": {
+          "type": "string",
+          "enum": ["practical", "funny", "sentimental", "techy"],
+          "description": "Gift vibe category."
+        },
+        "avoidNotes": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional things to avoid."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the recipient was saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the recipient was updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "recipientName",
+        "age",
+        "hobbies",
+        "budgetEur",
+        "vibe",
+        "avoidNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GiftIdea": {
+      "title": "GiftIdea",
+      "description": "A tailored Secret Santa gift idea saved for a specific recipient, with bought tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "recipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent recipient document ID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Gift title."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Short gift category."
+        },
+        "estimatedPriceEur": {
+          "type": "number",
+          "description": "Estimated gift price in euros (€)."
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Concierge explanation for the gift."
+        },
+        "giftTagMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Personalized gift-tag message."
+        },
+        "whereToLook": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Where to find the gift."
+        },
+        "wrappingTip": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Wrapping tip for the gift."
+        },
+        "giftShape": {
+          "type": "string",
+          "enum": ["box", "bottle", "soft", "awkward"],
+          "description": "Physical wrapping shape."
+        },
+        "isBought": {
+          "type": "boolean",
+          "description": "Whether the user has marked this gift as bought."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the gift idea was saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the gift idea was updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "recipientId",
+        "title",
+        "category",
+        "estimatedPriceEur",
+        "explanation",
+        "giftTagMessage",
+        "whereToLook",
+        "wrappingTip",
+        "giftShape",
+        "isBought",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user vault root document owned strictly by the authenticated user."
+    },
+    "/users/{userId}/recipients/{recipientId}": {
+      "schema": { "$ref": "#/entities/RecipientProfile" },
+      "description": "Recipient profiles belonging to the authenticated user."
+    },
+    "/users/{userId}/recipients/{recipientId}/gifts/{giftId}": {
+      "schema": { "$ref": "#/entities/GiftIdea" },
+      "description": "Tailored gift ideas saved under a recipient profile with bought tracking."
+    }
+  }
+}
